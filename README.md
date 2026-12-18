@@ -1,54 +1,25 @@
-# FreeMind AI
+# FreeMind AI · local beta
 
-An open, self-hosted AI workspace. One interface for models you choose, with a local-first deployment, conversational history and writing, learning and coding modes.
+Check a copied value in its original line. Try the difference between AX72 and 0x72.
 
-**Status: v0.1 technical preview.** FreeMind AI source is free to run and modify. Model inference is not inherently free: use your own local models, provider free allowances where permitted, or a funded API account. The bundled offline preview is explicitly not AI.
+1. [Download the beta ZIP](https://github.com/vm-blip/freemind-ai/archive/refs/heads/main.zip) and extract it. Open `index.html` in a browser.
+2. Run the sample. Change an ID or amount and check again.
+3. Compare the highlighted text with its context. The checker uses case-sensitive text boundaries, shows four excerpts per value and cannot prove correctness. Check units, signs, dates and formatting yourself.
 
-## Start in under a minute
+**Try the one-minute challenge.** Which ID appears twice? Use [Beta feedback](https://github.com/vm-blip/freemind-ai/issues/new?template=feedback.md) to share your result, device and any setup problems. Use fictional examples only.
 
-Requires Node.js 24+ (no npm dependencies).
+## Optional local chat on Linux x64
 
-```sh
-npm start
-```
+Install Node 24, npm, Bash and curl. Run `npm start` from the extracted folder. First use requires internet for dependencies and the [Qwen 2.5 0.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) model (469 MiB, SHA-256 checked). Allow about 2 GB of free disk space. Weights and dependencies have their own licenses.
 
-Open http://127.0.0.1:8787. Try the offline preview and export a conversation.
+Open http://127.0.0.1:8787 on the same computer. Ask a short question or attach a small UTF-8 text file (4000 bytes maximum). Use Check source lines to open the checker separately. Copy values manually. The model can make mistakes and long inputs may fail. Stop with Ctrl+C.
 
-## Connect real AI
+The launcher uses local CPU inference only. No hosted models, training or paid services are required. Keep both ports private. Use a trusted single-user machine. Conversations and projects persist unencrypted in data/relay.sqlite. To erase all local records stop the app and remove the data folder. Use only fictional material in the beta. Run only your own trusted code in previews.
 
-Install a local OpenAI-compatible model server (for example Ollama), download an appropriate model, and configure it using the example file:
+[Give feedback on GitHub](https://github.com/vm-blip/freemind-ai/issues/new/choose). Issues are public. Do not share real documents or private conversations.
 
-```sh
-cp providers.example.json providers.json
-# Edit providers.json: replace example model IDs, remove unused provider entries.
-PROVIDERS_FILE=./providers.json npm start
-```
+## Developer checks
 
-Each provider defines a trusted server-side base URL ending in the API version path, an optional environment variable name for its API key, and explicit model IDs. No credentials are stored in Git or sent to the browser. Use official provider APIs or a gateway you administer (e.g. LiteLLM). Provider-specific support for streaming, context sizes, max_tokens and model IDs varies.
+Run `npm test`. With Playwright and Chromium installed, run `node evaluation/source.cjs` and, with the local app running, `node evaluation/live.cjs`. Set CHROMIUM_PATH for a custom executable. Live checks create a test chat. Use DB_PATH=:memory: when starting a disposable instance.
 
-## Features
-
-- Streaming chat with model switching, saved conversations, incremental response display, deletion and Markdown export.
-- File context for text-based documents and source code up to 100 KB; browser speech input and read-aloud where supported.
-- Chat, learning, writing and code-assistance modes.
-- Server-side SQLite session isolation; default localhost binding; optional workspace access token; configurable request and context caps.
-- Zero-dependency runtime and integration tests with a simulated streaming provider.
-
-## Deployment
-
-The source can be hosted on GitHub at no cost on a public repository. GitHub Pages only serves static files and cannot run this backend. Run it on a local computer or a Node-compatible host with persistent storage. For a private remote workspace, set a strong ACCESS_TOKEN, HOST=0.0.0.0, SECURE_COOKIE=1, put it behind HTTPS and enforce network-level rate limits. No public paid-model service should be launched without abuse controls, user identity, moderation, provider funding and independent cost caps.
-
-```sh
-npm test
-```
-
-Configuration: HOST (default 127.0.0.1), PORT (8787), DB_PATH, PROVIDERS_FILE, ACCESS_TOKEN, SECURE_COOKIE, DAILY_SESSION_LIMIT (40), DAILY_GLOBAL_LIMIT (200), MAX_CONCURRENT (8), MAX_OUTPUT_TOKENS (1024). Request quotas count attempts and reset on UTC days; they are not a billing cap.
-
-## Roadmap
-
-- Anonymous preview → verified user identities, richer quota ledger and sponsor-funded allocations.
-- Model capability registry with image generation, full PDF parsing, transcription and web search through authorized APIs.
-- Coding projects with isolated ephemeral sandboxes, explicit approvals for modifying files, GitHub integration and live previews.
-- Production-grade monitoring, moderation, privacy controls, retention policies, attribution and account recovery.
-
-See [architecture](docs/ARCHITECTURE.md) and [launch](docs/LAUNCH.md). Contributions welcome. Do not submit secrets or private prompts in issues.
+MIT license for the application. Experimental server configurations outside the launcher are unsupported. Do not expose this beta as a public server.
