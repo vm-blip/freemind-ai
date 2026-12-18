@@ -1,0 +1,42 @@
+[
+  {
+    "id": "openai/gpt-6.3-astra",
+    "name": "OpenAI: GPT-6.3 Astra",
+    "vision": true
+  },
+  {
+    "id": "anthropic/claude-opus-5.5",
+    "name": "Anthropic: Claude Opus 5.5",
+    "vision": true
+  },
+  {
+    "id": "google/gemini-4-neon",
+    "name": "Google: Gemini 4 Neon",
+    "vision": true
+  },
+  {
+    "id": "x-ai/grok-4.7",
+    "name": "SpaceXSI: Grok 4.7",
+    "vision": true
+  },
+  {
+    "id": "deepseek/deepseek-v4.1-flash-1214",
+    "name": "DeepSeek: DeepSeek V4.1 Flash 1214",
+    "vision": true
+  },
+  {
+    "id": "meta-llama/llama-4-maverick",
+    "name": "Meta: Llama 4 Maverick",
+    "vision": true
+  },
+  {
+    "id": "mistralai/mistral-5-flash",
+    "name": "Mistral: Mistral 5 Flash",
+    "vision": true
+  },
+  {
+    "id": "qwen/qwen4-max",
+    "name": "Qwen: Qwen4 Max",
+    "vision": true
+  }
+]
