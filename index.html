@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>FreeMind AI · Source check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f5ece0;background:radial-gradient(ellipse at 95% 0,#30200e,transparent 39%),#080808;font:16px/1.55 system-ui;min-height:100vh}main{max-width:980px;margin:auto;padding:26px 5%}header,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:20px;border-bottom:1px solid #443423}header b{font:24px Georgia}em,a,small,mark{color:#ebc184}h1{font:normal clamp(36px,6vw,66px)/1.06 Georgia;letter-spacing:-.04em;margin:50px 0 16px}p{color:#c3bbaf;max-width:650px}section{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin:32px 0 14px}textarea{display:block;background:#121110;border:1px solid #544430;color:inherit;font:15px/1.65 ui-monospace,monospace;width:100%;margin-top:10px;resize:vertical;border-radius:14px;padding:15px;min-height:176px}button{padding:11px 20px;border:1px solid #5e4b32;background:#18140f;color:#edd2a4;border-radius:26px;cursor:pointer;font:inherit}#check{background:#ebc184;color:#181009;font-weight:600}button:hover{filter:brightness(1.2)}:focus-visible{outline:3px solid #f9d998;outline-offset:3px}article{padding:15px 0;border-bottom:1px solid #373028;overflow-wrap:anywhere}article div{color:#c8bfb2;white-space:pre-wrap}article strong{color:#eac184}mark{background:#554123;color:white}#out{margin:20px 0}footer{font-size:13px;color:#b4aba0;margin:28px 0}a{text-underline-offset:4px}@media(max-width:640px){section{grid-template-columns:1fr}textarea{min-height:115px}h1{margin-top:32px}button{font-size:14px;padding:11px 14px}}
+</style>
+<main><header><b>FreeMind <em>AI</em></b><small>Source check · Offline</small></header>
+<h1>Did the AI copy it <em>correctly?</em></h1>
+<p>Compare IDs, amounts or quotes with the original text. Each result shows the source line. Your text stays in this page.</p>
+<section><label>Original text<textarea id="src" spellcheck="false" maxlength="80000" rows="6">Order AX72
+Invoice total: $124.50
+Send to: North Street
+Replacement order AX72</textarea></label>
+<label>Values to check · one per line<textarea spellcheck="false" id="values" maxlength="5000" rows="6">0x72
+AX72
+$124.50
+North Street</textarea></label></section>
+<nav><button id="check">Check values</button><button id="clear">Clear text</button><button id="example">Load sample</button></nav>
+<div id="out" role="status"></div>
+<footer>Case-sensitive, single-line matching. Letters, digits and underscores must have word boundaries. Check the context of each match. A match does not prove a claim is true. No model or network is needed. <a href="https://github.com/vm-blip/freemind-ai/issues/new/choose" target="_blank" rel="noreferrer">Review on GitHub</a> using fictional examples only.</footer></main>
+<script>
+const el=id=>document.getElementById(id),src=el('src'),values=el('values'),out=el('out');
+const word=c=>/[\p{L}\p{N}\p{M}_]/u.test(c||'');
+function find(line,q){
+ let pos=line.indexOf(q);
+ while(pos>=0){
+ const end=pos+q.length,b=line.slice(Math.max(0,pos-2),pos).match(/.$/u)?.[0],a=line.slice(end,end+2).match(/^./u)?.[0];
+ const cut=(word(q.match(/^./u)?.[0])&&word(b))||(word(q.match(/.$/u)?.[0])&&word(a));
+ const number=(/\d/.test(q.at(-1))&&/[.,]/.test(a||'')&&/\d/.test(line[end+1]))||(/\d/.test(q[0])&&/[.,]/.test(b||'')&&/\d/.test(line[pos-2]));
+ const signed=/^\p{Sc}?\d/u.test(q)&&/[+−-]\p{Sc}?$/u.test(line.slice(Math.max(0,pos-2),pos));
+ if(!cut&&!number&&!signed)return pos;
+ pos=line.indexOf(q,pos+1);
+ }
+ return -1;
+}
+function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function check(){
+ out.replaceChildren();
+ const queries=values.value.split('\n').map(v=>v.trim()).filter(Boolean);
+ if(!queries.length||!src.value.trim()){out.textContent='Enter the original text and at least one value.';return}
+ if(queries.length>50){out.textContent='Check up to 50 values at once.';return}
+ const lines=src.value.split('\n');
+ for(const q of queries){
+ const hits=[];
+ lines.forEach((line,i)=>{const pos=find(line,q);if(pos>=0)hits.push({line,i,pos})});
+ const row=add(out,'article','');
+ add(row,'strong',q+' · '+(!hits.length?'No match':hits.length===1?'1 matching line':hits.length+' matching lines'));
+ for(const {line,i,pos} of hits.slice(0,4)){
+ const d=add(row,'div','Line '+(i+1)+' · '+line.slice(Math.max(0,pos-55),pos));add(d,'mark',q);d.append(line.slice(pos+q.length,pos+q.length+65));
+ }
+ if(hits.length>4)add(row,'small','Showing the first four lines.');
+ }
+}
+el('check').onclick=check;
+el('clear').onclick=()=>{src.value=values.value='';out.replaceChildren();src.focus()};
+el('example').onclick=()=>{src.value=src.defaultValue;values.value=values.defaultValue;check()};
+src.oninput=values.oninput=()=>out.replaceChildren();check();
+</script></html>
